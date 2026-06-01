@@ -1,0 +1,22 @@
+system:
+  max_history_retention: 1000  # How many events to keep in DB
+  debug_mode: false
+  malicious_event_types:
+    - RANSOMWARE_PATTERN
+    - SQL_INJECTION_ATTEMPT
+
+
+thresholds:
+  brute_force_count: 3         # Number of failures to trigger MALICIOUS
+  suspicious_failure_count: 1  # Number of failures to trigger SUSPICIOUS
+
+weights:
+  login_failure: 10
+  sensitive_file_access: 50
+
+action_costs:
+  BLOCK: 60       # High cost (risk of breaking flow)
+  ESCALATE: 20    # Medium cost (human time)
+  ALLOW: 0        # Low cost
+  MONITOR: 5
+

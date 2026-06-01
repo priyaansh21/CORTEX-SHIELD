@@ -1,0 +1,308 @@
+openapi: 3.0.3
+info:
+  title: CORTEX-SHIELD API
+  description: Agentic AI Decision Orchestration System for Self-Healing Support
+  version: 1.0.0
+servers:
+  - url: https://api.cortex-shield.com
+
+security:
+  - bearerAuth: []
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    SupportTicketSignal:
+      type: object
+      required: [ticket_id, merchant_id, timestamp]
+      properties:
+        ticket_id:
+          type: string
+        merchant_id:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        severity:
+          type: string
+          enum: [low, medium, high]
+        tags:
+          type: array
+          items:
+            type: string
+        content_summary:
+          type: string
+
+    ContextBundle:
+      type: object
+      properties:
+        context_id:
+          type: string
+        merchants_affected:
+          type: integer
+        similarity_score:
+          type: number
+        situation_type:
+          type: string
+          enum: [ISOLATED, CLUSTER, VIRAL]
+        is_systemic:
+          type: boolean
+
+    Hypothesis:
+      type: object
+      properties:
+        hypothesis_id:
+          type: string
+        cause:
+          type: string
+        confidence:
+          type: number
+        blast_radius:
+          type: integer
+        supporting_signals:
+          type: array
+          items:
+            type: string
+        contradicting_signals:
+          type: array
+          items:
+            type: string
+
+    Decision:
+      type: object
+      properties:
+        decision_id:
+          type: string
+        decision_type:
+          type: string
+          enum: [AUTONOMOUS_ACTION_ALLOWED, HUMAN_APPROVAL_REQUIRED, HOLD_AND_MONITOR, ESCALATE_IMMEDIATELY]
+        justification:
+          type: string
+        risk_assessment:
+          $ref: '#/components/schemas/RiskProfile'
+
+    RiskProfile:
+      type: object
+      properties:
+        financial_risk:
+          type: string
+          enum: [LOW, MEDIUM, HIGH]
+        trust_risk:
+          type: string
+          enum: [LOW, MEDIUM, HIGH]
+        operational_risk:
+          type: string
+          enum: [LOW, MEDIUM, HIGH]
+        reversibility:
+          type: boolean
+
+    ProposedAction:
+      type: object
+      properties:
+        action_id:
+          type: string
+        action_type:
+          type: string
+        description:
+          type: string
+        risk_level:
+          type: string
+        requires_approval:
+          type: boolean
+        rollback_strategy:
+          type: string
+
+paths:
+  # 1. SIGNAL INGESTION
+  /signals/support-ticket:
+    post:
+      summary: Ingest support ticket signal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupportTicketSignal'
+      responses:
+        '202':
+          description: Signal accepted
+
+  # 2. CONTEXT BUILDING
+  /context/build:
+    post:
+      summary: Build situational context from signals
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                time_window_minutes:
+                  type: integer
+                correlation_keys:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        '200':
+          description: Context created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContextBundle'
+
+  # 3. REASONING
+  /reasoning/hypotheses:
+    post:
+      summary: Generate root-cause hypotheses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                context_id:
+                  type: string
+      responses:
+        '200':
+          description: Hypotheses generated
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Hypothesis'
+
+  # 4. DECISION
+  /decision/make:
+    post:
+      summary: Make governed decision
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                hypothesis_id:
+                  type: string
+      responses:
+        '200':
+          description: Decision created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Decision'
+
+  # 5. ACTIONS
+  /actions/propose:
+    post:
+      summary: Propose self-healing action
+      responses:
+        '200':
+          description: Action proposed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProposedAction'
+
+  /actions/execute:
+    post:
+      summary: Execute approved action
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action_id:
+                  type: string
+      responses:
+        '200':
+          description: Action executed
+
+  # 6. HUMAN CONTROL
+  /human/approve:
+    post:
+      summary: Approve proposed action
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action_id:
+                  type: string
+                approver_id:
+                  type: string
+      responses:
+        '200':
+          description: Action approved
+
+  /human/reject:
+    post:
+      summary: Reject proposed action
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action_id:
+                  type: string
+                reason:
+                  type: string
+      responses:
+        '200':
+          description: Action rejected
+
+  /human/escalate:
+    post:
+      summary: Force escalation
+      responses:
+        '200':
+          description: Escalation triggered
+
+  /human/pause-autonomy:
+    post:
+      summary: Pause autonomous actions
+      responses:
+        '200':
+          description: Autonomy paused
+
+  # 7. EXPLAINABILITY
+  /explain/{decision_id}:
+    get:
+      summary: Get full reasoning trace
+      parameters:
+        - name: decision_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Full explanation
+
+  # 8. LEARNING
+  /learning/outcome:
+    post:
+      summary: Record outcome for learning
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                decision_id:
+                  type: string
+                outcome:
+                  type: string
+                  enum: [SUCCESS, PARTIAL, FAILURE, REGRET]
+      responses:
+        '200':
+          description: Outcome recorded

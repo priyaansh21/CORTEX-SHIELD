@@ -1,0 +1,6 @@
+{
+  "confidence_modifiers": {
+    "CHECKOUT_BROKEN": 0.3
+  },
+  "global_autonomy_score": 65.0
+}

@@ -1,0 +1,11 @@
+streamlit
+pytest
+pyyaml
+pandas
+plotly
+numpy
+watchdog
+fastapi
+uvicorn
+scikit-learn
+requests

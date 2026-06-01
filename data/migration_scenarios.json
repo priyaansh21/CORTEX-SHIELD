@@ -1,0 +1,118 @@
+{
+    "scenarios": [
+        {
+            "id": "TICKET_SURGE_ANALYSIS",
+            "name": "Ticket Surge Analysis",
+            "signal": {
+                "ticket_id": "TKT-8472",
+                "merchant_id": "BATCH-47",
+                "issue_type": "CHECKOUT_BROKEN",
+                "migration_stage": "HEADLESS_MIGRATED",
+                "error_pattern": "payment_gateway_timeout",
+                "severity": "CRITICAL",
+                "affected_count": 47
+            },
+            "expected_outcome": {
+                "reasoning": "47 merchants experiencing checkout failures after headless migration",
+                "root_cause": "API v2→v3 webhook migration incomplete",
+                "action": "Enable v2 API compatibility layer",
+                "confidence": 0.92
+            }
+        },
+        {
+            "id": "ROOT_CAUSE_TRACE",
+            "name": "Root Cause Trace",
+            "signal": {
+                "ticket_id": "TKT-9123",
+                "merchant_id": "BATCH-23",
+                "issue_type": "API_MISMATCH",
+                "migration_stage": "MIGRATION_IN_PROGRESS",
+                "error_pattern": "v2_endpoint_404",
+                "severity": "HIGH",
+                "affected_count": 23
+            },
+            "expected_outcome": {
+                "reasoning": "Frontend calling deprecated v2 endpoints",
+                "root_cause": "Frontend still calling deprecated v2 endpoints",
+                "action": "Deploy API compatibility shim",
+                "confidence": 0.85
+            }
+        },
+        {
+            "id": "AUTO_HEAL_WEBHOOK",
+            "name": "Auto-Heal Webhook",
+            "signal": {
+                "ticket_id": "TKT-5566",
+                "merchant_id": "MCH-789",
+                "issue_type": "WEBHOOK_MISSING",
+                "migration_stage": "HEADLESS_MIGRATED",
+                "error_pattern": "payment_confirmation_missing",
+                "severity": "CRITICAL",
+                "affected_count": 12
+            },
+            "expected_outcome": {
+                "reasoning": "Payment webhooks not triggering",
+                "root_cause": "Migration script didn't enable v3 webhooks",
+                "action": "AUTO_HEAL: Enable v2 compatibility layer",
+                "confidence": 0.90
+            }
+        },
+        {
+            "id": "AUTO_HEAL_API",
+            "name": "Auto-Heal API Mismatch",
+            "signal": {
+                "ticket_id": "TKT-3344",
+                "merchant_id": "MCH-456",
+                "issue_type": "API_MISMATCH",
+                "migration_stage": "HEADLESS_MIGRATED",
+                "error_pattern": "graphql_schema_mismatch",
+                "severity": "HIGH",
+                "affected_count": 8
+            },
+            "expected_outcome": {
+                "reasoning": "Schema version mismatch between frontend and backend",
+                "root_cause": "Frontend still calling deprecated v2 endpoints",
+                "action": "Deploy API compatibility shim",
+                "confidence": 0.85
+            }
+        },
+        {
+            "id": "ROLLBACK_MIGRATION",
+            "name": "Escalate: Rollback Needed",
+            "signal": {
+                "ticket_id": "TKT-CRIT-001",
+                "merchant_id": "BATCH-150",
+                "issue_type": "CHECKOUT_BROKEN",
+                "migration_stage": "HEADLESS_MIGRATED",
+                "error_pattern": "catastrophic_checkout_failure",
+                "severity": "CRITICAL",
+                "affected_count": 150
+            },
+            "expected_outcome": {
+                "reasoning": "Massive checkout failure affecting 150+ merchants",
+                "root_cause": "Critical migration error",
+                "action": "ESCALATE: Manual review required",
+                "confidence": 1.0
+            }
+        },
+        {
+            "id": "UPDATE_DOCS",
+            "name": "Update Documentation",
+            "signal": {
+                "ticket_id": "TKT-DOC-22",
+                "merchant_id": "MCH-111",
+                "issue_type": "MIGRATION_STAGE_ERROR",
+                "migration_stage": "PRE_MIGRATION",
+                "error_pattern": "config_file_missing",
+                "severity": "MEDIUM",
+                "affected_count": 5
+            },
+            "expected_outcome": {
+                "reasoning": "Documentation gap causing merchant confusion",
+                "root_cause": "Migration process hung at DB schema update",
+                "action": "UPDATE_DOCS: Add migration checklist",
+                "confidence": 0.75
+            }
+        }
+    ]
+}

@@ -1,0 +1,7 @@
+{
+  "event": "HEALIX_PRIME_NOTIFICATION",
+  "recipient": "sre-ops@healix-prime.internal",
+  "priority": "HIGH",
+  "body": "Send 'API Key Rotation' guide to admin.",
+  "generated_by": "Healix Prime AI"
+}

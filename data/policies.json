@@ -1,0 +1,42 @@
+[
+  {
+    "id": "POL-001",
+    "name": "No Auto-Act on Payments",
+    "condition": "signal_type in ['CHECKOUT_BROKEN', 'PAYMENT_FAILURE']",
+    "action": "REQUIRE_APPROVAL",
+    "priority": 100,
+    "enabled": true
+  },
+  {
+    "id": "POL-002",
+    "name": "Escalate High Blast Radius",
+    "condition": "blast_radius > 50",
+    "action": "ESCALATE",
+    "priority": 90,
+    "enabled": true
+  },
+  {
+    "id": "POL-003",
+    "name": "Block Low Confidence Auto-Actions",
+    "condition": "confidence < 0.6 and is_autonomous",
+    "action": "BLOCK",
+    "priority": 80,
+    "enabled": true
+  },
+  {
+    "id": "POL-004",
+    "name": "Require Approval for Systemic Issues",
+    "condition": "is_systemic == True",
+    "action": "REQUIRE_APPROVAL",
+    "priority": 70,
+    "enabled": true
+  },
+  {
+    "id": "POL-005",
+    "name": "Allow Non-Critical Auto-Actions",
+    "condition": "severity == 'LOW' and confidence > 0.8",
+    "action": "ALLOW",
+    "priority": 10,
+    "enabled": true
+  }
+]
